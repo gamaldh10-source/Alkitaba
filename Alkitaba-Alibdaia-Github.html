@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الكتابة الإبداعية</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Tahoma;background:#0f2e2a;color:#fff}
+header{padding:22px 16px;text-align:center;background:#123f38;border-bottom:3px solid #c9a44a}
+header h1{margin:0;font-size:32px;color:#f2d98c}header p{margin:6px 0 0;opacity:.9}
+.wrap{max-width:1080px;margin:auto;padding:16px}
+.tabs{display:flex;gap:10px;margin:14px 0}.tabs button{flex:1;padding:14px;border:2px solid #c9a44a;background:#123f38;color:#fff;border-radius:12px;font-size:18px;cursor:pointer}.tabs button.active{background:#c9a44a;color:#122}
+.card{background:#f7f2df;color:#222;border-radius:14px;padding:16px;margin:12px 0}
+label{display:block;margin:10px 0 5px;font-weight:700}input,select,textarea{width:100%;padding:11px;border:1px solid #bbb;border-radius:8px;font-size:16px}textarea{min-height:170px}
+.btn{background:#0f5b4d;color:#fff;border:0;padding:12px 18px;border-radius:10px;font-size:17px;cursor:pointer;margin-top:10px}.btn.gold{background:#c9a44a;color:#122}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:650px){.grid{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;background:#fff}td,th{border:1px solid #ccc;padding:8px;text-align:right}th{background:#0f5b4d;color:#fff}
+.badge{display:inline-block;background:#c9a44a;color:#122;padding:4px 10px;border-radius:20px;font-weight:700}
+.note{background:#fff7d6;border:1px solid #e6c85a;padding:12px;border-radius:10px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><h1>الكتابة الإبداعية</h1><p>قسم اللغة العربية — أ. جمال الدهشان</p></header>
+<div class="wrap">
+<div class="tabs"><button id="tabWasf" class="active" onclick="show('wasf')">وصف مكان</button><button id="tabKhutba" onclick="show('khutba')">الخطبة الإقناعية</button></div>
+
+<div id="wasf">
+<div class="card"><h2>قسم وصف مكان</h2><p>أضف المقال بصورة أو لصق نص. التفريغ يحافظ على النص الأصلي، والتصحيح بين قوسين بجانب الكلمة. تقييم الأفكار منفصل عن الأخطاء اللغوية. الرسم لا يدخل في التقييم.</p>
+<label>اسم الطالب</label><input id="wName" placeholder="اسم الطالب">
+<label>نص المقال / التفريغ</label><textarea id="wText" placeholder="الصق نص المقال هنا..."></textarea>
+<label>رابط صورة المقال (اختياري - للعرض فقط)</label><input id="wImg" placeholder="اتركه فارغا أو ارفع الصورة على GitHub">
+<label>عدد الكلمات</label><input id="wWords" readonly>
+<label>ملاحظات التفريغ والأخطاء</label><textarea id="wNotes" placeholder="اكتب الأصل بين قوسين بجانبه التصحيح، ثم تقرير الأخطاء"></textarea>
+<button class="btn" onclick="saveWasf()">حفظ مقال وصف مكان</button>
+<div id="wList"></div></div>
+</div>
+
+<div id="khutba" class="hidden">
+<div class="card"><h2>قسم الخطبة الإقناعية — التحكيم من 20</h2><div class="note"><b>قاعدة الفكرتين المعتمدة:</b> المطلوب فكرتان أساسيتان متمايزتان مدعومتان بالأدلة. العدّ على الأفكار وليس على الفقرات. المقدمة والخاتمة لا تُحسبان. الزيادة عن فكرتين لا تعطي ميزة. فقرة واحدة فيها فكرتان متمايزتان مدعومتان = تحقق الحد الأدنى. فكرة واحدة فقط = لا يحصل على الدرجة الكاملة في الأفكار ولا تُلغى المشاركة.</div>
+<label>اسم الطالب</label><input id="kName" placeholder="اسم الطالب">
+<label>عنوان الخطبة</label><input id="kTitle" placeholder="عنوان الخطبة">
+<label>نص الخطبة (بدون العنوان)</label><textarea id="kText" oninput="countWords()" placeholder="الصق نص الخطبة هنا بدون العنوان..."></textarea>
+<p><span class="badge" id="wc">عدد الكلمات: 0</span> <span id="wcMsg"></span></p>
+<div class="grid">
+<div><label>العنوان (1)</label><input type="number" id="s1" min="0" max="1" step="0.5" value="0"></div>
+<div><label>المقدمة (2)</label><input type="number" id="s2" min="0" max="2" step="0.5" value="0"></div>
+<div><label>الأفكار (3)</label><input type="number" id="s3" min="0" max="3" step="0.5" value="0"></div>
+<div><label>الأدلة والبراهين (4)</label><input type="number" id="s4" min="0" max="4" step="0.5" value="0"></div>
+<div><label>أساليب الإقناع (2)</label><input type="number" id="s5" min="0" max="2" step="0.5" value="0"></div>
+<div><label>الخاتمة (2)</label><input type="number" id="s6" min="0" max="2" step="0.5" value="0"></div>
+<div><label>الترابط والتنظيم (2)</label><input type="number" id="s7" min="0" max="2" step="0.5" value="0"></div>
+<div><label>سلامة اللغة (3)</label><input type="number" id="s8" min="0" max="3" step="0.5" value="0"></div>
+<div><label>الالتزام بعدد الكلمات (1) — يُحسب تلقائيا</label><input id="s9" readonly value="0"></div>
+</div>
+<label>عدد الأفكار المتمايزة المدعومة</label><select id="kIdeas"><option value="0">0</option><option value="1">1 فكرة</option><option value="2" selected>2 فكرتان أو أكثر</option></select>
+<label>ملاحظات التحكيم - نقاط قوة وضعف وتوصيات</label><textarea id="kNotes" placeholder="اكتب ملاحظات كل معيار هنا..."></textarea>
+<label>وضع المعلم - لصق كود التقييم (يملأ الحقول تلقائيا)</label><textarea id="kCode" placeholder='مثال: {"s1":1,"s2":2,"s3":3,"s4":4,"s5":2,"s6":2,"s7":2,"s8":3,"notes":"..."}'></textarea>
+<button class="btn gold" onclick="applyCode()">تفعيل الكود وملء الحقول</button>
+<button class="btn" onclick="saveKhutba()">حفظ تقييم الخطبة</button>
+<h3>مكان ظهور النتائج</h3><div id="kResult" class="note">لم يتم حفظ تقييم بعد.</div>
+<div id="kList"></div>
+<h3>الترتيب والخمسة الأوائل</h3><div id="kRank"></div>
+</div>
+</div>
+</div>
+<script>
+function show(sec){document.getElementById('wasf').classList.toggle('hidden',sec!=='wasf');document.getElementById('khutba').classList.toggle('hidden',sec!=='khutba');document.getElementById('tabWasf').classList.toggle('active',sec==='wasf');document.getElementById('tabKhutba').classList.toggle('active',sec==='khutba')}
+function countWords(){let t=document.getElementById('kText').value.trim().replace(/[،.,؛:؟!«»"()\[\]]/g,' ').split(/\s+/).filter(Boolean);let n=t.length||0;document.getElementById('wc').textContent='عدد الكلمات: '+n;let score=0,msg='';if(n>=130&&n<=170){score=1;msg=' — درجة كاملة'}else if((n>=117&&n<=129)||(n>=171&&n<=187)){score=0.5;msg=' — نصف درجة'}else{score=0;msg=' — صفر'}document.getElementById('s9').value=score;document.getElementById('wcMsg').textContent=msg;let w=document.getElementById('wText');if(w){}return n}
+function applyCode(){try{let o=JSON.parse(document.getElementById('kCode').value);for(let i=1;i<=8;i++){if(o['s'+i]!==undefined)document.getElementById('s'+i).value=o['s'+i]}if(o.notes)document.getElementById('kNotes').value=o.notes;if(o.name)document.getElementById('kName').value=o.name;if(o.title)document.getElementById('kTitle').value=o.title;if(o.text)document.getElementById('kText').value=o.text;countWords();alert('تم تفعيل الكود وملء الحقول')}catch(e){alert('صيغة الكود غير صحيحة')}}
+function getKhutba(){return JSON.parse(localStorage.getItem('khutba')||'[]')}
+function getWasf(){return JSON.parse(localStorage.getItem('wasf')||'[]')}
+function saveKhutba(){let n=countWords();let total=0;for(let i=1;i<=9;i++)total+=parseFloat(document.getElementById('s'+i).value||0);let rec={name:document.getElementById('kName').value||'بدون اسم',title:document.getElementById('kTitle').value,text:document.getElementById('kText').value,words:n,total:total,ideas:document.getElementById('kIdeas').value,notes:document.getElementById('kNotes').value,scores:[1,2,3,4,5,6,7,8,9].map(i=>document.getElementById('s'+i).value)};let arr=getKhutba();arr.push(rec);localStorage.setItem('khutba',JSON.stringify(arr));document.getElementById('kResult').innerHTML='<b>'+rec.name+'</b> — المجموع: <b>'+total+' / 20</b> — الكلمات: '+n+' — الأفكار: '+rec.ideas+'<br>'+rec.notes;render();alert('تم حفظ التقييم')}
+function saveWasf(){let t=document.getElementById('wText').value.trim();let n=t? t.replace(/[،.,؛:؟!«»"()\[\]]/g,' ').split(/\s+/).filter(Boolean).length:0;document.getElementById('wWords').value=n;let rec={name:document.getElementById('wName').value||'بدون اسم',text:t,words:n,notes:document.getElementById('wNotes').value};let arr=getWasf();arr.push(rec);localStorage.setItem('wasf',JSON.stringify(arr));render();alert('تم حفظ مقال وصف مكان')}
+function render(){let k=getKhutba();let w=getWasf();document.getElementById('kList').innerHTML=k.map((r,i)=>'<div class="card"><b>'+(i+1)+'. '+r.name+'</b> — '+r.title+' — '+r.total+' / 20 — كلمات: '+r.words+'<br>'+r.notes+'</div>').join('');let sorted=[...k].sort((a,b)=>b.total-a.total);document.getElementById('kRank').innerHTML=sorted.slice(0,5).map((r,i)=>'<p><b>'+(i+1)+'. '+r.name+'</b> — '+r.total+' / 20</p>').join('')||'لا توجد نتائج بعد';document.getElementById('wList').innerHTML=w.map((r,i)=>'<div class="card"><b>'+(i+1)+'. '+r.name+'</b> — كلمات: '+r.words+'<br>'+r.notes+'</div>').join('')}
+render();
+</script>
+</body>
+</html>
