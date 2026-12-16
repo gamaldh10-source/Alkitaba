@@ -23,6 +23,10 @@ table{width:100%;border-collapse:collapse;background:#fff}td,th{border:1px solid
 <body>
 <header><h1>الكتابة الإبداعية</h1><p>قسم اللغة العربية — أ. جمال الدهشان</p></header>
 <div class="wrap">
+<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>الوضع:</b>
+<button class="btn" onclick="setMode('student')" id="btnStudent">وضع الطالب - بدون عداد</button>
+<button class="btn gold" onclick="setMode('teacher')" id="btnTeacher">وضع المعلم - مع العداد</button>
+<span id="modeLabel">أنت الآن في وضع الطالب: عداد الكلمات مخفي لتنمية الانضباط الذاتي</span></div>
 <div class="tabs"><button id="tabWasf" class="active" onclick="show('wasf')">وصف مكان</button><button id="tabKhutba" onclick="show('khutba')">الخطبة الإقناعية</button></div>
 
 <div id="wasf">
@@ -41,7 +45,7 @@ table{width:100%;border-collapse:collapse;background:#fff}td,th{border:1px solid
 <label>اسم الطالب</label><input id="kName" placeholder="اسم الطالب">
 <label>عنوان الخطبة</label><input id="kTitle" placeholder="عنوان الخطبة">
 <label>نص الخطبة (بدون العنوان)</label><textarea id="kText" oninput="countWords()" placeholder="الصق نص الخطبة هنا بدون العنوان..."></textarea>
-<p><span class="badge" id="wc">عدد الكلمات: 0</span> <span id="wcMsg"></span></p>
+<p id="counterBox" class="hidden"><span class="badge" id="wc">عدد الكلمات: 0</span> <span id="wcMsg"></span></p><p id="counterHint">اكتب حتى تكتمل فكرتاك، وقدّر طول خطبتك بنفسك بدون عداد.</p>
 <div class="grid">
 <div><label>العنوان (1)</label><input type="number" id="s1" min="0" max="1" step="0.5" value="0"></div>
 <div><label>المقدمة (2)</label><input type="number" id="s2" min="0" max="2" step="0.5" value="0"></div>
@@ -70,9 +74,15 @@ function countWords(){let t=document.getElementById('kText').value.trim().replac
 function applyCode(){try{let o=JSON.parse(document.getElementById('kCode').value);for(let i=1;i<=8;i++){if(o['s'+i]!==undefined)document.getElementById('s'+i).value=o['s'+i]}if(o.notes)document.getElementById('kNotes').value=o.notes;if(o.name)document.getElementById('kName').value=o.name;if(o.title)document.getElementById('kTitle').value=o.title;if(o.text)document.getElementById('kText').value=o.text;countWords();alert('تم تفعيل الكود وملء الحقول')}catch(e){alert('صيغة الكود غير صحيحة')}}
 function getKhutba(){return JSON.parse(localStorage.getItem('khutba')||'[]')}
 function getWasf(){return JSON.parse(localStorage.getItem('wasf')||'[]')}
-function saveKhutba(){let n=countWords();let total=0;for(let i=1;i<=9;i++)total+=parseFloat(document.getElementById('s'+i).value||0);let rec={name:document.getElementById('kName').value||'بدون اسم',title:document.getElementById('kTitle').value,text:document.getElementById('kText').value,words:n,total:total,ideas:document.getElementById('kIdeas').value,notes:document.getElementById('kNotes').value,scores:[1,2,3,4,5,6,7,8,9].map(i=>document.getElementById('s'+i).value)};let arr=getKhutba();arr.push(rec);localStorage.setItem('khutba',JSON.stringify(arr));document.getElementById('kResult').innerHTML='<b>'+rec.name+'</b> — المجموع: <b>'+total+' / 20</b> — الكلمات: '+n+' — الأفكار: '+rec.ideas+'<br>'+rec.notes;render();alert('تم حفظ التقييم')}
-function saveWasf(){let t=document.getElementById('wText').value.trim();let n=t? t.replace(/[،.,؛:؟!«»"()\[\]]/g,' ').split(/\s+/).filter(Boolean).length:0;document.getElementById('wWords').value=n;let rec={name:document.getElementById('wName').value||'بدون اسم',text:t,words:n,notes:document.getElementById('wNotes').value};let arr=getWasf();arr.push(rec);localStorage.setItem('wasf',JSON.stringify(arr));render();alert('تم حفظ مقال وصف مكان')}
+function saveKhutba(){let n=countWords();let total=0;for(let i=1;i<=9;i++)total+=parseFloat(document.getElementById('s'+i).value||0);let rec={name:document.getElementById('kName').value||'بدون اسم',title:document.getElementById('kTitle').value,text:document.getElementById('kText').value,words:n,total:total,ideas:document.getElementById('kIdeas').value,notes:document.getElementById('kNotes').value,scores:[1,2,3,4,5,6,7,8,9].map(i=>document.getElementById('s'+i).value)};let arr=getKhutba();arr.push(rec);localStorage.setItem('khutba',JSON.stringify(arr));document.getElementById('kResult').innerHTML='<b>'+rec.name+'</b> — المجموع: <b>'+total+' / 20</b> — الكلمات: '+n+' — الأفكار: '+rec.ideas+'<br>'+rec.notes;function setMode(m){localStorage.setItem('mode',m);let teacher=m==='teacher';document.getElementById('counterBox').classList.toggle('hidden',!teacher);document.getElementById('counterHint').classList.toggle('hidden',teacher);document.getElementById('modeLabel').textContent=teacher?'أنت الآن في وضع المعلم: عداد الكلمات ظاهر للتحكيم فقط':'أنت الآن في وضع الطالب: عداد الكلمات مخفي لتنمية الانضباط الذاتي';}
+setMode(localStorage.getItem('mode')||'student');
+render();alert('تم حفظ التقييم')}
+function saveWasf(){let t=document.getElementById('wText').value.trim();let n=t? t.replace(/[،.,؛:؟!«»"()\[\]]/g,' ').split(/\s+/).filter(Boolean).length:0;document.getElementById('wWords').value=n;let rec={name:document.getElementById('wName').value||'بدون اسم',text:t,words:n,notes:document.getElementById('wNotes').value};let arr=getWasf();arr.push(rec);localStorage.setItem('wasf',JSON.stringify(arr));function setMode(m){localStorage.setItem('mode',m);let teacher=m==='teacher';document.getElementById('counterBox').classList.toggle('hidden',!teacher);document.getElementById('counterHint').classList.toggle('hidden',teacher);document.getElementById('modeLabel').textContent=teacher?'أنت الآن في وضع المعلم: عداد الكلمات ظاهر للتحكيم فقط':'أنت الآن في وضع الطالب: عداد الكلمات مخفي لتنمية الانضباط الذاتي';}
+setMode(localStorage.getItem('mode')||'student');
+render();alert('تم حفظ مقال وصف مكان')}
 function render(){let k=getKhutba();let w=getWasf();document.getElementById('kList').innerHTML=k.map((r,i)=>'<div class="card"><b>'+(i+1)+'. '+r.name+'</b> — '+r.title+' — '+r.total+' / 20 — كلمات: '+r.words+'<br>'+r.notes+'</div>').join('');let sorted=[...k].sort((a,b)=>b.total-a.total);document.getElementById('kRank').innerHTML=sorted.slice(0,5).map((r,i)=>'<p><b>'+(i+1)+'. '+r.name+'</b> — '+r.total+' / 20</p>').join('')||'لا توجد نتائج بعد';document.getElementById('wList').innerHTML=w.map((r,i)=>'<div class="card"><b>'+(i+1)+'. '+r.name+'</b> — كلمات: '+r.words+'<br>'+r.notes+'</div>').join('')}
+function setMode(m){localStorage.setItem('mode',m);let teacher=m==='teacher';document.getElementById('counterBox').classList.toggle('hidden',!teacher);document.getElementById('counterHint').classList.toggle('hidden',teacher);document.getElementById('modeLabel').textContent=teacher?'أنت الآن في وضع المعلم: عداد الكلمات ظاهر للتحكيم فقط':'أنت الآن في وضع الطالب: عداد الكلمات مخفي لتنمية الانضباط الذاتي';}
+setMode(localStorage.getItem('mode')||'student');
 render();
 </script>
 </body>
